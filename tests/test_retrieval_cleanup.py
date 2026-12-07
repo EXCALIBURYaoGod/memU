@@ -158,7 +158,9 @@ def test_receipt_allows_future_optional_fields(tmp_path: Path) -> None:
     assert instruction.remove_skill(tmp_path, "memu-codex")[0]
 
 
-@pytest.mark.parametrize("host", ["codex", "claude_code", "pi", "hermes", "openclaw", "workbuddy", "cursor"])
+@pytest.mark.parametrize(
+    "host", ["codex", "claude_code", "pi", "hermes", "openclaw", "workbuddy", "cursor", "antigravity"]
+)
 def test_remote_uninstall_guides_need_the_cleanup_capability(host: str) -> None:
     spec = importlib.import_module(f"memu.hosts.{host}.cli").SPEC
     embedded = files(spec.package).joinpath("UNINSTALL.md").read_text(encoding="utf-8")

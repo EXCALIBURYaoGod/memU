@@ -24,7 +24,7 @@ memU is a lightweight, agent-driven memory system that gives users a shared LLM 
 
 ## Quick start
 
-memU works with Codex, Claude Code, Cursor, OpenClaw, Hermes, WorkBuddy, and pi. See [Host adapters](#host-adapters-memory-for-desktop-coding-agents).
+memU works with Codex, Claude Code, Cursor, OpenClaw, Hermes, WorkBuddy, pi, and Antigravity. See [Host adapters](#host-adapters-memory-for-desktop-coding-agents).
 
 **Cross-device · Free · Unlimited · [View online](https://memu.so)**
 
@@ -146,6 +146,7 @@ memU runs as a sidecar to a desktop agent, one binary per host. Each binds two s
 | Hermes Agent | `memu-hermes` | `~/.hermes/state.db` (SQLite, read-only) | `~/.hermes/SOUL.md` |
 | WorkBuddy | `memu-workbuddy` | `~/.workbuddy/projects/<project>/<session>.jsonl` | `~/.workbuddy/SOUL.md` |
 | pi | `memu-pi` | `~/.pi/agent/sessions/<encoded-cwd>/<session>.jsonl` | `~/.pi/agent/AGENTS.md` |
+| Antigravity | `memu-antigravity` | `~/.gemini/antigravity/brain/<conversation_id>/.system_generated/logs/transcript.jsonl` | `~/.gemini/GEMINI.md` |
 
 Hosts not listed above are currently unsupported for new installations.
 
@@ -172,7 +173,7 @@ To retrieve manually, run the adapter for your host:
 
 ```bash
 memu-codex retrieve "What should I remember about this project?"
-# or: memu-claude-code / memu-cursor / memu-openclaw / memu-hermes / memu-workbuddy / memu-pi
+# or: memu-claude-code / memu-cursor / memu-openclaw / memu-hermes / memu-workbuddy / memu-pi / memu-antigravity
 ```
 
 For pi, run `memu-pi install` to configure the memory backend and install the

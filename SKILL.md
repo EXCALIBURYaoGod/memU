@@ -69,6 +69,7 @@ executing this skill):
 | Hermes Agent | `memu-hermes` |
 | WorkBuddy | `memu-workbuddy` |
 | pi | `memu-pi` |
+| Antigravity | `memu-antigravity` |
 
 If you cannot identify your host or it is not in the table, report that it is
 currently unsupported and stop the installation.

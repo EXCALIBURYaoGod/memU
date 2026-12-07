@@ -16,6 +16,7 @@ import sqlite3
 
 import pytest
 
+from memu.hosts.antigravity.sessions import AntigravityTranscriptSource
 from memu.hosts.base import RecordKind, TranscriptReadError
 from memu.hosts.bridging.transcripts import prepare_transcripts
 from memu.hosts.claude_code.sessions import ClaudeCodeTranscriptSource
@@ -1575,3 +1576,88 @@ def test_workbuddy_discover(tmp_path: pathlib.Path) -> None:
     assert source.exists()
     assert source.discover() == [session]
     assert source.key(session) == "d-Users-proj/abc-123.jsonl"
+
+
+# ── Antigravity ──────────────────────────────────────────────────────────────
+
+
+def test_antigravity_classify_conversation_turns() -> None:
+    source = AntigravityTranscriptSource()
+    user = {
+        "step_index": 0,
+        "source": "USER_EXPLICIT",
+        "type": "USER_INPUT",
+        "status": "DONE",
+        "created_at": "2026-12-07T03:00:00Z",
+        "content": "Summarize the release checklist.",
+    }
+    assistant = {
+        "step_index": 3,
+        "source": "MODEL",
+        "type": "PLANNER_RESPONSE",
+        "status": "DONE",
+        "created_at": "2026-12-07T03:00:05Z",
+        "content": "Here is the release checklist.",
+    }
+    assert source.classify(_line(user)) is RecordKind.MESSAGE
+    assert source.classify(_line(assistant)) is RecordKind.MESSAGE
+
+
+def test_antigravity_classify_tool_records() -> None:
+    source = AntigravityTranscriptSource()
+    tool_call = {
+        "step_index": 1,
+        "source": "MODEL",
+        "type": "PLANNER_RESPONSE",
+        "status": "DONE",
+        "created_at": "2026-12-07T03:00:01Z",
+        "tool_calls": [{"name": "read_file", "args": {"Path": "README.md"}}],
+    }
+    tool_output = {
+        "step_index": 2,
+        "source": "MODEL",
+        "type": "GENERIC",
+        "status": "DONE",
+        "created_at": "2026-12-07T03:00:02Z",
+        "content": "README contents...",
+    }
+    assert source.classify(_line(tool_call)) is RecordKind.TOOL
+    assert source.classify(_line(tool_output)) is RecordKind.TOOL
+
+
+def test_antigravity_drops_noise_and_malformed_records() -> None:
+    source = AntigravityTranscriptSource()
+    assert (
+        source.classify(_line({"type": "SYSTEM_MESSAGE", "source": "SYSTEM", "content": "notice"})) is RecordKind.OTHER
+    )
+    assert source.classify(_line({"type": "ERROR_MESSAGE", "source": "SYSTEM", "error": "boom"})) is RecordKind.OTHER
+    assert source.classify(_line({"type": "CHECKPOINT", "source": "SYSTEM", "content": "summary"})) is RecordKind.OTHER
+    assert source.classify(_line({"type": "USER_INPUT", "content": "   "})) is RecordKind.OTHER
+    assert source.classify(_line({"type": "PLANNER_RESPONSE", "tool_calls": [{"name": ["bad"]}]})) is RecordKind.OTHER
+    assert source.classify("not json") is RecordKind.OTHER
+
+
+def test_antigravity_timestamp_reads_created_at() -> None:
+    source = AntigravityTranscriptSource()
+    rec = {"type": "USER_INPUT", "created_at": "2026-12-07T03:00:00Z", "content": "hi"}
+    assert source.timestamp(_line(rec)) == "2026-12-07T03:00:00Z"
+    assert source.timestamp(_line({"type": "SYSTEM_MESSAGE"})) is None
+    assert source.timestamp("not json") is None
+
+
+def test_antigravity_discover_skips_full_transcript_and_extracts_session_id(tmp_path: pathlib.Path) -> None:
+    conv_id = "11111111-2222-3333-4444-555555555555"
+    logs_dir = tmp_path / conv_id / ".system_generated" / "logs"
+    logs_dir.mkdir(parents=True)
+    compact = logs_dir / "transcript.jsonl"
+    full = logs_dir / "transcript_full.jsonl"
+    compact.write_text('{"type":"USER_INPUT","content":"hi"}\n', encoding="utf-8")
+    full.write_text('{"type":"USER_INPUT","content":"hi"}\n', encoding="utf-8")
+    stray = tmp_path / "other.jsonl"
+    stray.write_text('{"type":"USER_INPUT","content":"stray"}\n', encoding="utf-8")
+
+    source = AntigravityTranscriptSource(tmp_path)
+    assert source.exists()
+    assert source.discover() == [compact]
+    assert source.session_id(compact) == conv_id
+    assert source.key(compact) == f"{conv_id}/.system_generated/logs/transcript.jsonl"

@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from memu.hosts import templates
+from memu.hosts.antigravity.cli import SPEC as ANTIGRAVITY
 from memu.hosts.claude_code.cli import SPEC as CLAUDE
 from memu.hosts.codex.cli import SPEC as CODEX
 from memu.hosts.cursor.cli import SPEC as CURSOR
@@ -16,7 +17,7 @@ from memu.hosts.host_cli import DOCS, HostSpec
 from memu.hosts.openclaw.cli import SPEC as OPENCLAW
 from memu.hosts.workbuddy.cli import SPEC as WORKBUDDY
 
-SPECS = (CLAUDE, CURSOR, HERMES, CODEX, OPENCLAW, WORKBUDDY)
+SPECS = (CLAUDE, CURSOR, HERMES, CODEX, OPENCLAW, WORKBUDDY, ANTIGRAVITY)
 
 
 @pytest.mark.parametrize("spec", SPECS, ids=lambda spec: spec.host)

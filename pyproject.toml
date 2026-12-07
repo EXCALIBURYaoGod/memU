@@ -70,6 +70,7 @@ memu-openclaw = "memu.hosts.openclaw.cli:main"
 memu-hermes = "memu.hosts.hermes.cli:main"
 memu-workbuddy = "memu.hosts.workbuddy.cli:main"
 memu-pi = "memu.hosts.pi.cli:main"
+memu-antigravity = "memu.hosts.antigravity.cli:main"
 
 [project.urls]
 "Homepage" = "https://github.com/NevaMind-AI/MemU"

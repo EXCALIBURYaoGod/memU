@@ -21,6 +21,8 @@ import textwrap
 import pytest
 
 from memu.hosts import instruction
+from memu.hosts.antigravity.cli import GEMINI_MD as ANTIGRAVITY_GEMINI_MD
+from memu.hosts.antigravity.cli import SPEC as ANTIGRAVITY_SPEC
 from memu.hosts.codex.cli import AGENTS_MD, SKILLS_DIR, build_parser
 from memu.hosts.host_cli import build_parser as build_host_parser
 from memu.hosts.workbuddy.cli import MEMORY_MD as WORKBUDDY_LEGACY_MEMORY_MD
@@ -291,6 +293,13 @@ def test_workbuddy_defaults_to_soul_as_an_inline_host() -> None:
     assert args.path == WORKBUDDY_SOUL_MD
     assert args.legacy_paths == (WORKBUDDY_LEGACY_MEMORY_MD,)
     assert WORKBUDDY_SPEC.skills_dir == ""
+
+
+def test_antigravity_defaults_to_global_gemini_md() -> None:
+    args = build_host_parser(ANTIGRAVITY_SPEC).parse_args(["install-instruction"])
+
+    assert args.path == ANTIGRAVITY_GEMINI_MD
+    assert ANTIGRAVITY_SPEC.skills_dir == ""
 
 
 def test_default_install_migrates_the_legacy_instruction_after_writing_the_new_target(
